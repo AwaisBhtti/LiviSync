@@ -1,8 +1,9 @@
 import os
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from .database import engine, Base
+from sqlalchemy.orm import Session
+from .database import engine, Base, get_db
 from .routers import auth, admin, students, owners, hostels, chat
 
 from sqlalchemy import text
@@ -53,6 +54,11 @@ def read_root():
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
+
+@app.get("/keep-alive")
+def keep_alive(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "database": "connected"}
 
 # commit to deploy
 
